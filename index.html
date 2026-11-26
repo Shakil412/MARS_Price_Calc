@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,19 +9,13 @@
     body {
       font-family: Arial, sans-serif;
       background: linear-gradient(135deg, #ff4d4d, #ff9966);
-      background-image: url("BG.jpeg") ;
-    background-image: url("BG.jpeg");
-        background-size: cover;        /* fill screen */
-     background-position: center;   /* center image */
-     background-repeat: no-repeat;  /* prevent repeat */
-     background-attachment: fixed;  /* smooth effect */
-
-    min-height: 100vh;
-    margin: 0;
-
-  color: #fff;
-  text-align: center;
-  padding: 40px;
+      background-image: url("BG.jpeg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      min-height: 100vh;
+      margin: 0;
       color: #fff;
       text-align: center;
       padding: 40px;
@@ -34,6 +29,7 @@
       margin: auto;
       box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     }
+
     input {
       padding: 10px;
       width: 80%;
@@ -43,6 +39,7 @@
       margin-top: 10px;
       text-align: center;
     }
+
     button {
       background-color: #fff;
       color: #ff4d4d;
@@ -54,12 +51,27 @@
       margin-top: 15px;
       font-weight: bold;
     }
+
     button:hover {
       background-color: #ffe6e6;
     }
-    h1 { font-size: 24px; margin-bottom: 10px; }
-    .result { font-size: 20px; margin-top: 20px; font-weight: bold; }
-    .info { font-size: 14px; margin-top: 15px; color: yellow; }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .result {
+      font-size: 20px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    .info {
+      font-size: 14px;
+      margin-top: 15px;
+      color: yellow;
+    }
 
     .weight-calculator {
       margin-top: 22px;
@@ -67,24 +79,29 @@
       border-radius: 10px;
       background: rgba(0, 0, 0, 0.22);
     }
+
     .weight-calculator h2 {
       font-size: 20px;
       margin: 0 0 8px;
     }
+
     .weight-calculator p {
       font-size: 14px;
       margin: 0 0 8px;
     }
+
     .weight-calculator input {
       box-sizing: border-box;
       width: 90%;
     }
+
     .weight-result {
       margin-top: 14px;
       font-size: 18px;
       font-weight: bold;
       min-height: 24px;
     }
+
     .weight-calculator small {
       display: block;
       margin-top: 8px;
@@ -92,112 +109,198 @@
     }
   </style>
 </head>
+
 <body>
 
   <div class="box">
-    <h1> <span > <img src="logo.jpg" height="100px" width="100px" style="border-radius: 50%;" alt=""> </span> <br> RM → Tk <br> Calculator</h1>
-    <p>Exchange rate: <b>1 RM = 32.00 Tk (Currently)</b></p>
+
+    <h1>
+      <span>
+        <img src="logo.jpg"
+             height="100px"
+             width="100px"
+             style="border-radius: 50%;"
+             alt="">
+      </span>
+      <br> RM → Tk <br> Calculator
+    </h1>
+
+    <p>
+      Exchange rate: <b>1 RM = 32.30 Tk (Currently)</b>
+    </p>
+
     <input type="number" id="rmValue" placeholder="Enter price in RM" />
+
     <br>
+
     <button onclick="convert()">Calculate Price</button>
+
     <div class="result" id="result"></div>
-    <div class="info">  The Price is exclude shipping cost. The weight charge KG/1000 Tk will be applicable. </div>
+
+    <div class="info">
+      The Price is exclude shipping cost. The weight charge KG/1000 Tk will be applicable.
+    </div>
 
     <!-- Estimated Weight Charge Calculator -->
+
     <div class="weight-calculator">
+
       <h2>Estimated Weight Charge</h2>
+
       <p>Enter product weight to estimate the shipping charge.</p>
-      <input type="number" id="weightValue" placeholder="Enter weight in grams" min="1" step="1" />
-      <button onclick="calculateWeightCharge()">Calculate Weight Charge</button>
-      <div class="weight-result" id="weightResult">Estimated charge will appear here.</div>
+
+      <input type="number"
+             id="weightValue"
+             placeholder="Enter weight in grams"
+             min="1"
+             step="1" />
+
+      <button onclick="calculateWeightCharge()">
+        Calculate Weight Charge
+      </button>
+
+      <div class="weight-result" id="weightResult">
+        Estimated charge will appear here.
+      </div>
+
       <small>Rate: 1 KG = 1,000 Tk</small>
+
     </div>
 
+    <!-- Final Price Calculator -->
+
     <div class="weight-calculator" aria-live="polite">
+
       <h2>Final Price (Including Weight)</h2>
-      <button onclick="calculateFinalPrice()">Calculate Final Price</button>
-      <div class="weight-result" id="finalResult">Press Calculate Final Price to see the total.</div>
+
+      <button onclick="calculateFinalPrice()">
+        Calculate Final Price
+      </button>
+
+      <div class="weight-result" id="finalResult">
+        Press Calculate Final Price to see the total.
+      </div>
+
     </div>
+
   </div>
 
   <script>
-  const rmInput = document.getElementById("rmValue");
-  const weightInput = document.getElementById("weightValue");
-  const priceOutput = document.getElementById("result");
-  const weightOutput = document.getElementById("weightResult");
-  const finalOutput = document.getElementById("finalResult");
-  const formatTk = value => Math.round(value).toLocaleString("en-BD", { maximumFractionDigits: 0 });
 
-  function getProductPrice(rm) {
-    let rate = 1.08;
-    if (rm <= 50) rate = 1.3;
-    else if (rm <= 100) rate = 1.2;
-    else if (rm <= 300) rate = 1.15;
-    else if (rm <= 600) rate = 1.12;
-    else if (rm <= 1500) rate = 1.1;
-    else if (rm <= 13000) rate = 1.1;
-    else if (rm <= 20000) rate = 1.08;
-    return rm * 32.00 * rate;
-  }
+    const rmInput = document.getElementById("rmValue");
+    const weightInput = document.getElementById("weightValue");
+    const priceOutput = document.getElementById("result");
+    const weightOutput = document.getElementById("weightResult");
+    const finalOutput = document.getElementById("finalResult");
 
-  let calculatedPrice = null;
-  let calculatedWeight = null;
+    // Updated Exchange Rate
+    const exchangeRate = 32.30;
 
-  function calculateFinalPrice() {
-    if (calculatedPrice === null || calculatedWeight === null) {
-      finalOutput.textContent = "Please calculate both product price and weight charge first.";
-      return;
+    const formatTk = value => Math.round(value).toLocaleString("en-BD", {
+      maximumFractionDigits: 0
+    });
+
+    function getProductPrice(rm) {
+
+      let rate = 1.08;
+
+      if (rm <= 50) rate = 1.3;
+      else if (rm <= 100) rate = 1.2;
+      else if (rm <= 300) rate = 1.15;
+      else if (rm <= 600) rate = 1.12;
+      else if (rm <= 1500) rate = 1.1;
+      else if (rm <= 13000) rate = 1.1;
+      else if (rm <= 20000) rate = 1.08;
+
+      return rm * exchangeRate * rate;
     }
-    finalOutput.textContent = `Product: ${formatTk(calculatedPrice)} Tk + Weight: ${formatTk(calculatedWeight)} Tk = Total: ${formatTk(calculatedPrice + calculatedWeight)} Tk`;
-  }
 
-  function clearFinalPrice() {
-    finalOutput.textContent = "Press Calculate Final Price to see the total.";
-  }
+    let calculatedPrice = null;
+    let calculatedWeight = null;
 
-  function convert() {
-    const rm = Number(rmInput.value);
-    if (!rmInput.value.trim() || !Number.isFinite(rm) || rm <= 0) {
+    function calculateFinalPrice() {
+
+      if (calculatedPrice === null || calculatedWeight === null) {
+        finalOutput.textContent = "Please calculate both product price and weight charge first.";
+        return;
+      }
+
+      finalOutput.textContent = `Product: ${formatTk(calculatedPrice)} Tk + Weight: ${formatTk(calculatedWeight)} Tk = Total: ${formatTk(calculatedPrice + calculatedWeight)} Tk`;
+    }
+
+    function clearFinalPrice() {
+      finalOutput.textContent = "Press Calculate Final Price to see the total.";
+    }
+
+    function convert() {
+
+      const rm = Number(rmInput.value);
+
+      if (!rmInput.value.trim() || !Number.isFinite(rm) || rm <= 0) {
+
+        calculatedPrice = null;
+        priceOutput.textContent = "Please enter a valid RM amount.";
+
+      } else {
+
+        calculatedPrice = getProductPrice(rm);
+
+        priceOutput.textContent = `💵 Product Price: ${formatTk(calculatedPrice)} Tk (excluding weight charge)`;
+      }
+
+      clearFinalPrice();
+    }
+
+    function calculateWeightCharge() {
+
+      const grams = Number(weightInput.value);
+
+      if (!weightInput.value.trim() || !Number.isFinite(grams) || grams <= 0) {
+
+        calculatedWeight = null;
+        weightOutput.textContent = "Please enter a valid weight in grams.";
+
+      } else {
+
+        calculatedWeight = (grams / 1000) * 1000;
+
+        weightOutput.textContent = `Estimated Weight Charge: ${formatTk(calculatedWeight)} Tk`;
+      }
+
+      clearFinalPrice();
+    }
+
+    // Clear previous result when input changes
+
+    rmInput.addEventListener("input", () => {
+
       calculatedPrice = null;
-      priceOutput.textContent = "Please enter a valid RM amount.";
-    } else {
-      calculatedPrice = getProductPrice(rm);
-      priceOutput.textContent = `💵 Product Price: ${formatTk(calculatedPrice)} Tk (excluding weight charge)`;
-    }
-    clearFinalPrice();
-  }
+      priceOutput.textContent = "";
 
-  function calculateWeightCharge() {
-    const grams = Number(weightInput.value);
-    if (!weightInput.value.trim() || !Number.isFinite(grams) || grams <= 0) {
+      clearFinalPrice();
+    });
+
+    weightInput.addEventListener("input", () => {
+
       calculatedWeight = null;
-      weightOutput.textContent = "Please enter a valid weight in grams.";
-    } else {
-      calculatedWeight = (grams / 1000) * 1000;
-      weightOutput.textContent = `Estimated Weight Charge: ${formatTk(calculatedWeight)} Tk`;
-    }
-    clearFinalPrice();
-  }
+      weightOutput.textContent = "Estimated charge will appear here.";
 
-  // Changing an input clears its previous result until Calculate is pressed again.
-  rmInput.addEventListener("input", () => {
-    calculatedPrice = null;
-    priceOutput.textContent = "";
-    clearFinalPrice();
-  });
-  weightInput.addEventListener("input", () => {
-    calculatedWeight = null;
-    weightOutput.textContent = "Estimated charge will appear here.";
-    clearFinalPrice();
-  });
-  rmInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") convert();
-  });
-  weightInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") calculateWeightCharge();
-  });
-</script>
+      clearFinalPrice();
+    });
+
+    rmInput.addEventListener("keydown", event => {
+
+      if (event.key === "Enter") convert();
+
+    });
+
+    weightInput.addEventListener("keydown", event => {
+
+      if (event.key === "Enter") calculateWeightCharge();
+
+    });
+
+  </script>
 
 </body>
-
 </html>
