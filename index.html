@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MARS Express RM → Tk Calculator</title>
+
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -122,6 +123,7 @@
              style="border-radius: 50%;"
              alt="">
       </span>
+
       <br> RM → Tk <br> Calculator
     </h1>
 
@@ -129,11 +131,15 @@
       Exchange rate: <b>1 RM = 32.30 Tk (Currently)</b>
     </p>
 
-    <input type="number" id="rmValue" placeholder="Enter price in RM" />
+    <input type="number"
+           id="rmValue"
+           placeholder="Enter price in RM" />
 
     <br>
 
-    <button onclick="convert()">Calculate Price</button>
+    <button onclick="convert()">
+      Calculate Price
+    </button>
 
     <div class="result" id="result"></div>
 
@@ -147,7 +153,9 @@
 
       <h2>Estimated Weight Charge</h2>
 
-      <p>Enter product weight to estimate the shipping charge.</p>
+      <p>
+        Enter product weight to estimate the shipping charge.
+      </p>
 
       <input type="number"
              id="weightValue"
@@ -193,12 +201,24 @@
     const weightOutput = document.getElementById("weightResult");
     const finalOutput = document.getElementById("finalResult");
 
-    // Updated Exchange Rate
+    // Exchange Rate
+
     const exchangeRate = 32.30;
+
+    // Format BDT Amount
 
     const formatTk = value => Math.round(value).toLocaleString("en-BD", {
       maximumFractionDigits: 0
     });
+
+    // NEW: Round Product Price to Nearest 10 Tk
+    // Example: 554 = 550, 555 = 560
+
+    function roundToNearestTen(value) {
+      return Math.round(value / 10) * 10;
+    }
+
+    // Product Price Calculation
 
     function getProductPrice(rm) {
 
@@ -212,25 +232,45 @@
       else if (rm <= 13000) rate = 1.1;
       else if (rm <= 20000) rate = 1.08;
 
-      return rm * exchangeRate * rate;
+      // Calculate original product price
+
+      const originalPrice = rm * exchangeRate * rate;
+
+      // Return rounded product price
+
+      return roundToNearestTen(originalPrice);
     }
 
     let calculatedPrice = null;
     let calculatedWeight = null;
 
+    // Final Price Calculation
+
     function calculateFinalPrice() {
 
       if (calculatedPrice === null || calculatedWeight === null) {
-        finalOutput.textContent = "Please calculate both product price and weight charge first.";
+
+        finalOutput.textContent =
+          "Please calculate both product price and weight charge first.";
+
         return;
       }
 
-      finalOutput.textContent = `Product: ${formatTk(calculatedPrice)} Tk + Weight: ${formatTk(calculatedWeight)} Tk = Total: ${formatTk(calculatedPrice + calculatedWeight)} Tk`;
+      const finalPrice = calculatedPrice + calculatedWeight;
+
+      finalOutput.textContent =
+        `Product: ${formatTk(calculatedPrice)} Tk + Weight: ${formatTk(calculatedWeight)} Tk = Total: ${formatTk(finalPrice)} Tk`;
     }
 
+    // Clear Final Price
+
     function clearFinalPrice() {
-      finalOutput.textContent = "Press Calculate Final Price to see the total.";
+
+      finalOutput.textContent =
+        "Press Calculate Final Price to see the total.";
     }
+
+    // Calculate Product Price
 
     function convert() {
 
@@ -239,17 +279,22 @@
       if (!rmInput.value.trim() || !Number.isFinite(rm) || rm <= 0) {
 
         calculatedPrice = null;
-        priceOutput.textContent = "Please enter a valid RM amount.";
+
+        priceOutput.textContent =
+          "Please enter a valid RM amount.";
 
       } else {
 
         calculatedPrice = getProductPrice(rm);
 
-        priceOutput.textContent = `💵 Product Price: ${formatTk(calculatedPrice)} Tk (excluding weight charge)`;
+        priceOutput.textContent =
+          `💵 Product Price: ${formatTk(calculatedPrice)} Tk (excluding weight charge)`;
       }
 
       clearFinalPrice();
     }
+
+    // Calculate Weight Charge
 
     function calculateWeightCharge() {
 
@@ -258,41 +303,53 @@
       if (!weightInput.value.trim() || !Number.isFinite(grams) || grams <= 0) {
 
         calculatedWeight = null;
-        weightOutput.textContent = "Please enter a valid weight in grams.";
+
+        weightOutput.textContent =
+          "Please enter a valid weight in grams.";
 
       } else {
 
         calculatedWeight = (grams / 1000) * 1000;
 
-        weightOutput.textContent = `Estimated Weight Charge: ${formatTk(calculatedWeight)} Tk`;
+        weightOutput.textContent =
+          `Estimated Weight Charge: ${formatTk(calculatedWeight)} Tk`;
       }
 
       clearFinalPrice();
     }
 
-    // Clear previous result when input changes
+    // Clear Previous Result When RM Input Changes
 
     rmInput.addEventListener("input", () => {
 
       calculatedPrice = null;
+
       priceOutput.textContent = "";
 
       clearFinalPrice();
     });
 
+    // Clear Previous Result When Weight Input Changes
+
     weightInput.addEventListener("input", () => {
 
       calculatedWeight = null;
-      weightOutput.textContent = "Estimated charge will appear here.";
+
+      weightOutput.textContent =
+        "Estimated charge will appear here.";
 
       clearFinalPrice();
     });
+
+    // Enter Key Function for Product Price
 
     rmInput.addEventListener("keydown", event => {
 
       if (event.key === "Enter") convert();
 
     });
+
+    // Enter Key Function for Weight Charge
 
     weightInput.addEventListener("keydown", event => {
 
